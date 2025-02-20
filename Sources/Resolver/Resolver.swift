@@ -97,6 +97,12 @@ public final class Resolver {
     ///
     @discardableResult
     public static func register<Service>(_ type: Service.Type = Service.self, name: String? = nil,
+                                         factory: @escaping ResolverFactorySendable<Service>) -> ResolverOptions<Service> {
+        return main.register(type, name: name, factory: { (_, _) -> Service? in return factory() })
+    }
+
+    @discardableResult
+    public static func registerMainActorOnly<Service>(_ type: Service.Type = Service.self, name: String? = nil,
                                          factory: @escaping ResolverFactory<Service>) -> ResolverOptions<Service> {
         return main.register(type, name: name, factory: { (_, _) -> Service? in return factory() })
     }
@@ -269,6 +275,7 @@ public final class Resolver {
 // Registration Internals
 
 public typealias ResolverFactory<Service> = () -> Service?
+public typealias ResolverFactorySendable<Service> = @Sendable () -> Service?
 public typealias ResolverFactoryResolver<Service> = (_ resolver: Resolver) -> Service?
 public typealias ResolverFactoryArguments<Service> = (_ resolver: Resolver, _ args: Any?) -> Service?
 public typealias ResolverFactoryMutator<Service> = (_ resolver: Resolver, _ service: Service) -> Void
